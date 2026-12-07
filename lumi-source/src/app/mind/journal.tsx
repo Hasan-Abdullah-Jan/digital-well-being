@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Pill, Row } from '@/components/Layout';
+import { PrivateNote } from '@/components/PrivateNote';
 import { Segmented } from '@/components/Inputs';
 import { Screen } from '@/components/Screen';
 import { EmptyState } from '@/components/States';
@@ -43,6 +44,7 @@ export default function Journal() {
         />
       }
     >
+      <PrivateNote text={t('journal.diaryNote')} style={{ marginBottom: 16 }} />
       <Segmented
         label={t('journal.filter')}
         value={filter}

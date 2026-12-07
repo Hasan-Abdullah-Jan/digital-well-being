@@ -9,6 +9,8 @@ import { MoodPicker } from '@/components/MoodPicker';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { checkBadges } from '@/features/badges';
+import { checkinStreak } from '@/features/care';
+import { PrivateNote } from '@/components/PrivateNote';
 import { offerSupportIfNeeded } from '@/features/distress';
 import { useContent, useT } from '@/i18n';
 import { shouldOfferLowMoodSupport } from '@/safety/detect';
@@ -38,7 +40,10 @@ export default function MoodCheckin() {
         settings.update({ lowMoodSupportShownAt: Date.now() });
         useApp.getState().showSupport('low-mood');
       } else {
-        toast(score <= 2 ? t('mood.savedLow') : t('mood.saved'));
+        // Feedback: say it worked and what it adds up to. Warm, never judging.
+        const streak = checkinStreak(useWellbeing.getState().moods);
+        if (score <= 2) toast(t('mood.savedLow'));
+        else toast(streak >= 2 ? t('mood.savedStreak', { count: streak }) : t('mood.saved'));
       }
     }
     checkBadges();
@@ -54,6 +59,7 @@ export default function MoodCheckin() {
       <Text variant="title" style={{ marginBottom: 16 }}>
         {t('mood.question')}
       </Text>
+      <PrivateNote style={{ marginBottom: 16 }} />
       <MoodPicker value={score} onChange={setScore} />
       <Section title={t('mood.emotions')} style={{ marginTop: 24 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

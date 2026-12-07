@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, minHeight: TOUCH + 8 },
   stepButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   days: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  day: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  day: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   segmented: { flexDirection: 'row', padding: 4, gap: 4 },
-  segment: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  segment: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
 });

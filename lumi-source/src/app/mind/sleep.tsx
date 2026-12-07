@@ -16,7 +16,7 @@ import { useSettings } from '@/store/settings';
 import { useWellbeing } from '@/store/wellbeing';
 import { useTheme } from '@/theme';
 import { average, round1 } from '@/utils/misc';
-import { dateKey, formatDate, formatWeekdayShort, lastNDays, sleepHours } from '@/utils/time';
+import { dateKey, formatDate, formatWeekdayShort, sleepHours, thisWeek } from '@/utils/time';
 
 export default function Sleep() {
   const { t } = useT();
@@ -30,7 +30,7 @@ export default function Sleep() {
   const [bedtime, setBedtime] = useState(loggedToday?.bedtime ?? settings.bedtime);
   const [wake, setWake] = useState(loggedToday?.wake ?? settings.wakeTime);
   const [quality, setQuality] = useState<1 | 2 | 3 | 4 | 5>(loggedToday?.quality ?? 3);
-  const days = lastNDays(7);
+  const days = thisWeek();
   const map = new Map(sleep.map((s) => [s.date, s.hours]));
   const week = days.map((d) => map.get(d) ?? null);
   const avg = average(week.filter((h): h is number => h !== null));

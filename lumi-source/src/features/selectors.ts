@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 
 import { useHabits } from '@/store/habits';
 import type { PhoneFreeWindow } from '@/store/types';
-import { addDays, dateKey, hhmmToMinutes, isWithinWindow, lastNDays, minutesOfDay } from '@/utils/time';
+import { addDays, dateKey, hhmmToMinutes, isWithinWindow, lastNDays, minutesOfDay, thisWeek } from '@/utils/time';
 
 import { minutesForDays, type DayMinutes, type UsageSource } from './usage';
 
@@ -19,6 +19,17 @@ export function useLastDays(n = 7): { days: DayMinutes[]; source: UsageSource } 
   const usage = useHabits((s) => s.usage);
   const checkins = useHabits((s) => s.screenCheckins);
   return useMemo(() => minutesForDays(lastNDays(n), usage, checkins), [usage, checkins, n]);
+}
+
+/** Screen time for this week, Monday to Sunday (days still to come have no value). */
+export function useThisWeek(): { days: DayMinutes[]; source: UsageSource } {
+  const usage = useHabits((s) => s.usage);
+  const checkins = useHabits((s) => s.screenCheckins);
+  return useMemo(() => {
+    const today = dateKey();
+    const result = minutesForDays(thisWeek(), usage, checkins);
+    return { ...result, days: result.days.map((d) => (d.date > today ? { ...d, minutes: null } : d)) };
+  }, [usage, checkins]);
 }
 
 export type WindowStatus = { window: PhoneFreeWindow; active: boolean; startsAt: Date };

@@ -62,7 +62,8 @@ export function Button({
     danger: colors.onDangerSoft,
   }[variant];
   const bg = { primary: 'transparent', accent: 'transparent', secondary: colors.surface, soft: colors.primarySoft, ghost: 'transparent', danger: colors.dangerSoft }[variant];
-  const height = small ? 40 : TOUCH + 6;
+  // Affordance: every tap area is at least 48 dp (small buttons: 44 visible + 4 dp invisible slop).
+  const height = small ? 44 : TOUCH + 6;
 
   return (
     <Pressable
@@ -76,6 +77,7 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
+      hitSlop={small ? 4 : undefined}
       style={({ pressed }) => [
         {
           minHeight: height,

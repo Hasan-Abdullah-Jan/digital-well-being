@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Segmented, TextField } from '@/components/Inputs';
 import { Chip, Section } from '@/components/Layout';
+import { PrivateNote } from '@/components/PrivateNote';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { checkBadges } from '@/features/badges';
@@ -66,6 +67,7 @@ export default function JournalEntryScreen() {
         </>
       }
     >
+      <PrivateNote style={{ marginBottom: 16 }} />
       {type !== 'worry' ? (
         <Segmented
           label={t('journal.type')}

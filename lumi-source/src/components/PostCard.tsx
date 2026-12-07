@@ -105,6 +105,6 @@ export function PostCard({
 }
 
 const styles = StyleSheet.create({
-  reaction: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, minHeight: 34 },
-  more: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  reaction: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 44 },
+  more: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

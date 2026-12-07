@@ -42,10 +42,19 @@ export type ThemeColors = {
   /** Gradients (start, end). */
   gradPrimary: [string, string];
   gradAccent: [string, string];
+  /**
+   * "Need help?" only. A clear red used for nothing else, so the help button
+   * always stands out (signifier) and red never loses its meaning.
+   */
+  gradHelp: [string, string];
+  onHelp: string;
   /** Soft background glow blobs. */
   blobA: string;
   blobB: string;
-  /** Mood scale 1 (rough) to 5 (great). Used as fills next to text labels, never alone. */
+  /**
+   * Mood weather 1 (stormy) to 5 (sunny), always shown left to right in this order
+   * (mapping), as fills next to text labels and weather icons, never alone.
+   */
   mood: [string, string, string, string, string];
   chart: { bar: string; barMuted: string; goal: string };
 };
@@ -85,9 +94,11 @@ export const lightColors: ThemeColors = {
   blurTint: 'light',
   gradPrimary: ['#2F7A73', '#225B56'],
   gradAccent: ['#C2553A', '#A43F27'],
+  gradHelp: ['#D7263D', '#B3172C'],
+  onHelp: '#FFFFFF',
   blobA: 'rgba(127, 200, 191, 0.38)',
   blobB: 'rgba(243, 182, 140, 0.34)',
-  mood: ['#7D8FD6', '#9DB4DF', '#D9C38C', '#93C9A2', '#F3B65B'],
+  mood: ['#7D8FD6', '#8FB7E3', '#BAC2CE', '#A9D4A0', '#F3B65B'],
   chart: { bar: '#286660', barMuted: '#C5DAD6', goal: '#B4492F' },
 };
 
@@ -126,8 +137,10 @@ export const darkColors: ThemeColors = {
   blurTint: 'dark',
   gradPrimary: ['#8AD3C9', '#6AB4AB'],
   gradAccent: ['#F59A80', '#E07B60'],
+  gradHelp: ['#FF6B6B', '#F0514F'],
+  onHelp: '#2A0606',
   blobA: 'rgba(127, 200, 191, 0.16)',
   blobB: 'rgba(240, 140, 114, 0.12)',
-  mood: ['#7D8FD6', '#9DB4DF', '#D9C38C', '#93C9A2', '#F3B65B'],
+  mood: ['#7D8FD6', '#8FB7E3', '#BAC2CE', '#A9D4A0', '#F3B65B'],
   chart: { bar: '#7FC8BF', barMuted: '#2C4644', goal: '#F08C72' },
 };

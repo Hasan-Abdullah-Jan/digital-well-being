@@ -21,7 +21,7 @@ import { BODY_METRICS, bodyScore, dayOf, useBody } from '@/store/body';
 import type { BodyMetric, BodyReminders } from '@/store/types';
 import { useTheme } from '@/theme';
 import { pickDaily } from '@/utils/misc';
-import { dateKey, formatWeekdayShort, lastNDays } from '@/utils/time';
+import { dateKey, formatWeekdayShort, thisWeek } from '@/utils/time';
 
 type MetricInfo = {
   icon: string;
@@ -63,7 +63,7 @@ export default function Body() {
 
   const today = dayOf(days);
   const score = bodyScore(today, targets);
-  const week = lastNDays(7);
+  const week = thisWeek();
   const tip = useMemo(() => pickDaily(content.eyeTips, dateKey()), [content.eyeTips]);
   const smartEye = usesNativeEyeRest() || (guard.isAvailable() && guard.hasUsageAccess());
 

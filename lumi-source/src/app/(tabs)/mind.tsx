@@ -3,21 +3,21 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { IconCircle } from '@/components/Icon';
+import { IconCircle, MoodIcon } from '@/components/Icon';
 import { ListRow, Row, Section } from '@/components/Layout';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { useContent, useT } from '@/i18n';
 import { useWellbeing } from '@/store/wellbeing';
 import { useTheme } from '@/theme';
-import { dateKey, formatWeekdayShort, lastNDays } from '@/utils/time';
+import { dateKey, formatWeekdayShort, thisWeek } from '@/utils/time';
 
 export default function Mind() {
   const { t } = useT();
   const content = useContent();
   const { colors, radius } = useTheme();
   const moods = useWellbeing((s) => s.moods);
-  const days = lastNDays(7);
+  const days = thisWeek();
   const byDay = days.map((d) => {
     const list = moods.filter((m) => dateKey(m.at) === d && m.context === 'general');
     return list.length ? list[list.length - 1].score : null;
@@ -35,11 +35,15 @@ export default function Mind() {
                   <View
                     style={{
                       width: '100%',
-                      height: 34,
+                      height: 40,
                       borderRadius: radius.sm,
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       backgroundColor: score ? colors.mood[score - 1] : colors.surfaceAlt,
                     }}
-                  />
+                  >
+                    {score ? <MoodIcon name={content.moodLevels[score - 1].icon} size={22} color="#1D2330" /> : null}
+                  </View>
                   <Text variant="caption" color="textMuted">
                     {formatWeekdayShort(d)}
                   </Text>

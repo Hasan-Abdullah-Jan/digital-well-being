@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { Button, tapFeedback } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { Icon, IconCircle } from '@/components/Icon';
+import { Icon, IconCircle, MoodIcon } from '@/components/Icon';
 import { CrewCard } from '@/components/CrewCard';
 import { Pill, ProgressBar, Row, Section } from '@/components/Layout';
 import { MoodPicker } from '@/components/MoodPicker';
@@ -12,6 +12,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { checkBadges } from '@/features/badges';
 import { formatMinutes } from '@/features/celebrations';
+import { careDays, plantStage } from '@/features/care';
 import { crewStatus } from '@/features/crew';
 import { featuredTools, TOOLS } from '@/features/personalise';
 import { greetingKey, nextWindow, useLastDays } from '@/features/selectors';
@@ -69,6 +70,17 @@ export default function Today() {
   const yesterdayMinutes = days[0]?.minutes ?? null;
   const nudge = pickDaily(content.nudges, `${today}-nudge`);
   const name = settings.nickname.trim();
+  const careSet = careDays();
+  const care = careSet.size;
+  const careToday = careSet.has(today);
+  const plant = plantStage(care);
+  const suggestion = pickSuggestion({
+    checkedIn: !!lastMood,
+    lowMood: !!lastMood && lastMood.score <= 2,
+    eyeBreaks: bodyToday.eye,
+    stretches: bodyToday.stretch,
+    hour: new Date().getHours(),
+  });
 
   return (
     <Screen
@@ -77,23 +89,48 @@ export default function Today() {
       subtitle={formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}
       testID="screen-today"
     >
-      {quote ? (
-        <Card tone="glass" style={{ marginBottom: 20 }} accessibilityLabel={`${t('today.quoteLabel')}: ${quote}`}>
-          <Row style={{ alignItems: 'flex-start' }}>
-            <Icon name="sparkles" color={colors.primary} />
-            <Text variant="heading" style={{ flex: 1 }}>
-              {quote}
-            </Text>
-          </Row>
-          <Button label={t('today.anotherQuote')} variant="ghost" small icon="refresh" onPress={() => setQuoteOffset((o) => o + 1)} style={{ alignSelf: 'flex-end', marginTop: 6 }} />
-        </Card>
-      ) : null}
-
-      <View style={{ flexDirection: 'row', gap: 10, marginBottom: 20 }} accessibilityRole="toolbar" accessibilityLabel={t('today.quickTitle')}>
-        {QUICK.map((q) => (
-          <QuickAction key={q.id} icon={q.icon} label={t(q.label)} onPress={() => router.push(q.route as never)} testID={`quick-${q.id}`} />
+      {/* Discoverability: the three things people come here for, big and labelled, never hidden in a menu. */}
+      <View style={{ gap: 12, marginBottom: 20 }} accessibilityLabel={t('today.quickTitle')}>
+        {MAIN_ACTIONS.map((a) => (
+          <MainAction key={a.id} icon={a.icon} tone={a.tone} label={t(a.label)} hint={t(a.hint)} onPress={() => router.push(a.route as never)} testID={`quick-${a.id}`} />
         ))}
       </View>
+
+      {/* Feedback + gentle gamification: the plant only grows. */}
+      <Card tone="success" style={{ marginBottom: 12 }} onPress={() => router.push('/me/streaks')} testID="card-plant">
+        <Row>
+          <View style={{ width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface }}>
+            <MoodIcon name={plant.icon} size={36} color={colors.success} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong" color="onSuccessSoft">
+              {t('today.plantTitle', { stage: t(`today.plant.${plant.key}`) })}
+            </Text>
+            <Text variant="small" color="onSuccessSoft">
+              {careToday ? t('today.plantGrew', { count: care }) : t('today.plantWaiting', { count: care })}
+            </Text>
+            {plant.next !== null ? (
+              <View style={{ marginTop: 8 }}>
+                <ProgressBar value={care} max={plant.next} height={8} color={colors.success} label={t('today.plantProgress')} />
+              </View>
+            ) : null}
+          </View>
+        </Row>
+      </Card>
+
+      {/* Discoverability: one clear suggestion, so there is never a blank "what now?". */}
+      <Card onPress={() => router.push(suggestion.route as never)} style={{ marginBottom: 20 }} testID="card-suggestion">
+        <Row>
+          <IconCircle name={suggestion.icon} />
+          <View style={{ flex: 1 }}>
+            <Text variant="caption" color="textMuted">
+              {t('today.suggestionLabel')}
+            </Text>
+            <Text variant="bodyStrong">{t(suggestion.label)}</Text>
+          </View>
+          <Icon name="chevron-forward" color={colors.textMuted} />
+        </Row>
+      </Card>
 
       {activeFocus || activeGaming ? (
         <Card tone="warning" style={{ marginBottom: 16 }} onPress={() => router.push(activeFocus ? '/habits/focus' : '/habits/gaming')}>
@@ -149,6 +186,18 @@ export default function Today() {
           </Card>
         )}
       </Section>
+
+      {quote ? (
+        <Card tone="glass" style={{ marginBottom: 24 }} accessibilityLabel={`${t('today.quoteLabel')}: ${quote}`}>
+          <Row style={{ alignItems: 'flex-start' }}>
+            <Icon name="sparkles" color={colors.primary} />
+            <Text variant="heading" style={{ flex: 1 }}>
+              {quote}
+            </Text>
+          </Row>
+          <Button label={t('today.anotherQuote')} variant="ghost" small icon="refresh" onPress={() => setQuoteOffset((o) => o + 1)} style={{ alignSelf: 'flex-end', marginTop: 6 }} />
+        </Card>
+      ) : null}
 
       <Section title={t('today.bodyTitle')} action={<Button label={t('common.details')} variant="ghost" small onPress={() => router.push('/body')} />}>
         <Card onPress={() => router.push('/body')} testID="card-body">
@@ -299,15 +348,20 @@ export default function Today() {
   );
 }
 
-const QUICK = [
-  { id: 'mood', icon: 'happy-outline', label: 'today.quickMood', route: '/mind/mood' },
-  { id: 'focus', icon: 'flash-outline', label: 'today.quickFocus', route: '/habits/focus' },
-  { id: 'eye', icon: 'eye-outline', label: 'today.quickEye', route: '/body/eye-break' },
-  { id: 'breathe', icon: 'leaf-outline', label: 'today.quickBreathe', route: '/mind/breathe' },
+type Tone = 'primary' | 'success' | 'accent';
+
+/** The home screen's three main actions (discoverability): large, labelled, coloured, each with a one-line hint. */
+const MAIN_ACTIONS: { id: string; icon: string; tone: Tone; label: string; hint: string; route: string }[] = [
+  { id: 'mood', icon: 'partly-sunny-outline', tone: 'primary', label: 'today.actionMood', hint: 'today.actionMoodHint', route: '/mind/mood' },
+  { id: 'calm', icon: 'leaf-outline', tone: 'success', label: 'today.actionCalm', hint: 'today.actionCalmHint', route: '/mind/breathe' },
+  { id: 'talk', icon: 'chatbubbles-outline', tone: 'accent', label: 'today.actionTalk', hint: 'today.actionTalkHint', route: '/connect' },
 ];
 
-function QuickAction({ icon, label, onPress, testID }: { icon: string; label: string; onPress: () => void; testID?: string }) {
+function MainAction({ icon, tone, label, hint, onPress, testID }: { icon: string; tone: Tone; label: string; hint: string; onPress: () => void; testID?: string }) {
   const { colors, radius, neu } = useTheme();
+  const bg = { primary: colors.primarySoft, success: colors.successSoft, accent: colors.accentSoft }[tone];
+  const fg = { primary: colors.onPrimarySoft, success: colors.onSuccessSoft, accent: colors.onAccentSoft }[tone];
+  const strong = { primary: colors.primary, success: colors.success, accent: colors.accent }[tone];
   return (
     <Pressable
       testID={testID}
@@ -317,26 +371,42 @@ function QuickAction({ icon, label, onPress, testID }: { icon: string; label: st
       }}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={hint}
       style={({ pressed }) => ({
-        flex: 1,
-        minHeight: TOUCH + 30,
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
+        gap: 14,
+        minHeight: TOUCH + 20,
         paddingVertical: 12,
-        paddingHorizontal: 4,
+        paddingHorizontal: 16,
         borderRadius: radius.lg,
-        backgroundColor: colors.surface,
+        backgroundColor: bg,
         boxShadow: pressed ? neu.insetSm : neu.raisedSm,
-        transform: [{ scale: pressed ? 0.97 : 1 }],
+        transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
-      <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft }}>
-        <Icon name={icon} size={22} color={colors.primary} />
+      <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: strong }}>
+        <Icon name={icon} size={26} color={colors.surface} />
       </View>
-      <Text variant="caption" align="center" numberOfLines={1} style={{ color: colors.text }}>
-        {label}
-      </Text>
+      <View style={{ flex: 1 }}>
+        <Text variant="heading" style={{ color: fg }}>
+          {label}
+        </Text>
+        <Text variant="small" style={{ color: fg }}>
+          {hint}
+        </Text>
+      </View>
+      <Icon name="chevron-forward" color={fg} />
     </Pressable>
   );
+}
+
+/** One clear, context-aware suggestion for right now. */
+function pickSuggestion(input: { checkedIn: boolean; lowMood: boolean; eyeBreaks: number; stretches: number; hour: number }) {
+  if (!input.checkedIn) return { icon: 'partly-sunny-outline', label: 'today.suggest.mood', route: '/mind/mood' };
+  if (input.lowMood) return { icon: 'leaf-outline', label: 'today.suggest.breathe', route: '/mind/breathe' };
+  if (input.hour >= 21 || input.hour < 5) return { icon: 'moon-outline', label: 'today.suggest.windDown', route: '/habits/bedtime' };
+  if (input.eyeBreaks < 2) return { icon: 'eye-outline', label: 'today.suggest.eye', route: '/body/eye-break' };
+  if (input.stretches === 0) return { icon: 'body-outline', label: 'today.suggest.stretch', route: '/body/stretch' };
+  return { icon: 'book-outline', label: 'today.suggest.gratitude', route: '/mind/journal-entry?type=gratitude' };
 }

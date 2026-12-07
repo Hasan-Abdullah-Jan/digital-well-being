@@ -165,11 +165,11 @@
     { "id": "numb", "label": "Numb" }
   ],
   "moodLevels": [
-    { "score": 1, "label": "Rough", "icon": "emoticon-cry-outline" },
-    { "score": 2, "label": "Low", "icon": "emoticon-sad-outline" },
-    { "score": 3, "label": "Okay", "icon": "emoticon-neutral-outline" },
-    { "score": 4, "label": "Good", "icon": "emoticon-happy-outline" },
-    { "score": 5, "label": "Great", "icon": "emoticon-excited-outline" }
+    { "score": 1, "label": "Stormy", "icon": "weather-lightning-rainy" },
+    { "score": 2, "label": "Rainy", "icon": "weather-pouring" },
+    { "score": 3, "label": "Cloudy", "icon": "weather-cloudy" },
+    { "score": 4, "label": "Bright", "icon": "weather-partly-cloudy" },
+    { "score": 5, "label": "Sunny", "icon": "weather-sunny" }
   ],
   "journalPrompts": {
     "gratitude": [

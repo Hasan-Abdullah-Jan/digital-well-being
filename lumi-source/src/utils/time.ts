@@ -51,6 +51,14 @@ export function weekDays(weekStartKey: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDaysToKey(weekStartKey, i));
 }
 
+/**
+ * This week's 7 date keys, Monday to Sunday. Every weekly chart uses this, so the
+ * week always reads left to right the same way (mapping). Future days show as empty.
+ */
+export function thisWeek(now: Date = new Date()): string[] {
+  return weekDays(weekKey(now));
+}
+
 export function lastNDays(n: number, end: Date = new Date()): string[] {
   return Array.from({ length: n }, (_, i) => dateKey(addDays(end, i - (n - 1))));
 }

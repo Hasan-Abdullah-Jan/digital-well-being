@@ -9,7 +9,7 @@ import { ListRow, Pill, Row, Section } from '@/components/Layout';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { formatMinutes } from '@/features/celebrations';
-import { useLastDays } from '@/features/selectors';
+import { useThisWeek } from '@/features/selectors';
 import { crewStatus } from '@/features/crew';
 import { averageMinutes } from '@/features/usage';
 import { useT } from '@/i18n';
@@ -23,7 +23,7 @@ import { dateKey, formatDate, formatTime, formatWeekdayShort } from '@/utils/tim
 
 export default function Habits() {
   const { t } = useT();
-  const { days, source } = useLastDays(7);
+  const { days, source } = useThisWeek();
   const limits = useHabits((s) => s.limits);
   const windows = useHabits((s) => s.windows);
   const bedtime = useHabits((s) => s.bedtime);

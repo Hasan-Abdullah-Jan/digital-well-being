@@ -29,9 +29,9 @@ export function HelpButton() {
         { borderRadius: radius.pill, boxShadow: neu.float, transform: [{ scale: pressed ? 0.95 : 1 }] },
       ]}
     >
-      <LinearGradient colors={colors.gradAccent} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: radius.pill }]} />
-      <Icon name="heart" size={16} color={colors.onAccent} />
-      <Text variant="smallStrong" style={{ color: colors.onAccent }}>
+      <LinearGradient colors={colors.gradHelp} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: radius.pill }]} />
+      <Icon name="heart" size={18} color={colors.onHelp} />
+      <Text variant="smallStrong" style={{ color: colors.onHelp }}>
         {t('help.button')}
       </Text>
     </Pressable>
@@ -39,5 +39,6 @@ export function HelpButton() {
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 40 },
+  // 48 dp minimum touch target (affordance), same place on every screen (signifier).
+  button: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 48 },
 });
