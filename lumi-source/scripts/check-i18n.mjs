@@ -31,7 +31,7 @@ const DYNAMIC = {
   'insights.pattern': ['sleepMood', 'sleepMoodReverse', 'screenMood', 'screenMoodReverse', 'afterScrollWorse', 'afterScrollBetter', 'gamingLong', 'calmMood'],
   'time.ago': ['now', 'minutes', 'hours', 'days'],
   'today.plant': ['seed', 'sprout', 'seedling', 'bud', 'flower', 'tree'],
-  'today.suggest': ['mood', 'breathe', 'windDown', 'eye', 'stretch', 'gratitude'],
+  'today.suggest': ['breathe', 'windDown', 'eye', 'stretch', 'gratitude'],
   'body.metric': ['water', 'move', 'stretch', 'eye', 'outdoor'],
   'body.unit': ['water', 'move', 'stretch', 'eye', 'outdoor'],
   'body.reminder': ['eye', 'move', 'water', 'eyeSub', 'moveSub', 'waterSub'],

@@ -403,8 +403,8 @@ function MainAction({ icon, tone, label, hint, onPress, testID }: { icon: string
 
 /** One clear, context-aware suggestion for right now. */
 function pickSuggestion(input: { checkedIn: boolean; lowMood: boolean; eyeBreaks: number; stretches: number; hour: number }) {
-  if (!input.checkedIn) return { icon: 'partly-sunny-outline', label: 'today.suggest.mood', route: '/mind/mood' };
-  if (input.lowMood) return { icon: 'leaf-outline', label: 'today.suggest.breathe', route: '/mind/breathe' };
+  // Checking in already has its own big button above, so the suggestion offers something else.
+  if (input.lowMood || !input.checkedIn) return { icon: 'leaf-outline', label: 'today.suggest.breathe', route: '/mind/breathe' };
   if (input.hour >= 21 || input.hour < 5) return { icon: 'moon-outline', label: 'today.suggest.windDown', route: '/habits/bedtime' };
   if (input.eyeBreaks < 2) return { icon: 'eye-outline', label: 'today.suggest.eye', route: '/body/eye-break' };
   if (input.stretches === 0) return { icon: 'body-outline', label: 'today.suggest.stretch', route: '/body/stretch' };
